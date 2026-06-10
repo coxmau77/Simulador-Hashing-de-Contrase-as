@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador de Hashing de Contrasenas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-container">
+
+    <div id="reg-overlay" class="modal-overlay">
+      <div class="modal-dialog glass-card" role="dialog" aria-modal="true" aria-labelledby="reg-title"
+        aria-describedby="reg-desc">
+        <h2 id="reg-title">Registro del Alumno</h2>
+        <p id="reg-desc" class="modal-desc">Ingresa tus datos institucionales para comenzar la actividad</p>
+        <form id="reg-form" class="modal-form" novalidate>
+          <label class="modal-label">
+            Nombre Completo
+            <input type="text" id="reg-name" class="modal-input" placeholder="Ej: Juan Perez" autocomplete="name"
+              required>
+          </label>
+          <label class="modal-label">
+            Correo Institucional
+            <input type="email" id="reg-email" class="modal-input" placeholder="Ej: juan.perez@stbrendans.edu.ar"
+              autocomplete="email" required>
+          </label>
+          <p id="reg-error" class="modal-error" aria-live="polite" aria-atomic="true"></p>
+          <button type="submit" id="reg-submit" class="modal-btn simulate-btn">Comenzar</button>
+        </form>
+      </div>
+    </div>
+
+    <header>
+      <div class="header-content">
+        <h1>Simulador de Hashing</h1>
+        <p class="subtitle">Aprende como se protegen tus contrasenas</p>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" aria-label="Cambiar tema">
+        <span class="icon-sun" aria-hidden="true">&#9788;</span>
+        <span class="icon-moon" aria-hidden="true">&#9790;</span>
+      </button>
+    </header>
+
+    <main>
+      <section id="config-panel" class="glass-card">
+        <h2>Política de Contraseñas</h2>
+        <p class="section-desc">Selecciona los requisitos que debe cumplir la contraseña</p>
+
+        <fieldset class="rules-grid">
+          <legend class="sr-only">Reglas de seguridad</legend>
+
+          <label class="rule-check" data-rule="length">
+            <input type="checkbox" id="rule-length">
+            <span class="check-indicator"></span>
+            <span class="check-text">Mínimo 8 caracteres</span>
+          </label>
+          <label class="rule-check" data-rule="uppercase">
+            <input type="checkbox" id="rule-uppercase">
+            <span class="check-indicator"></span>
+            <span class="check-text">Incluir mayúsculas</span>
+          </label>
+          <label class="rule-check" data-rule="number">
+            <input type="checkbox" id="rule-number">
+            <span class="check-indicator"></span>
+            <span class="check-text">Incluir números</span>
+          </label>
+          <label class="rule-check" data-rule="symbol">
+            <input type="checkbox" id="rule-symbol">
+            <span class="check-indicator"></span>
+            <span class="check-text">Incluir símbolos especiales</span>
+          </label>
+          <label class="rule-check" data-rule="maxlength">
+            <input type="checkbox" id="rule-maxlength">
+            <span class="check-indicator"></span>
+            <span class="check-text">Máximo</span>
+            <input type="number" id="maxlength-value" value="20" min="4" max="100" class="rule-number-input" disabled>
+            <span class="check-text">caracteres</span>
+          </label>
+        </fieldset>
+
+        <div class="policy-meter">
+          <div class="policy-header">
+            <span class="policy-title">Seguridad de políticas</span>
+            <span class="policy-label" id="policy-label">Avanzado</span>
+          </div>
+          <progress id="policy-progress" class="policy-progress" max="100" value="100"></progress>
+        </div>
+      </section>
+
+      <section id="input-zone" class="glass-card">
+        <h2>Ingresa tu Contraseña</h2>
+        <div class="input-wrapper">
+          <input type="password" id="password-input" placeholder="Selecciona al menos 4 reglas primero"
+            autocomplete="off" spellcheck="false" disabled>
+          <button id="toggle-visibility" class="vis-toggle" aria-label="Mostrar u ocultar contrasena">
+            <svg class="eye-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path
+                d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
+            </svg>
+          </button>
+        </div>
+        <progress id="meter-bar" class="meter-progress" max="100" value="0"></progress>
+        <span class="strength-label" id="strength-label">Esperando contrasena...</span>
+        <ul id="active-rules" class="active-rules"></ul>
+      </section>
+
+      <section id="action-zone" class="glass-card">
+        <button id="simulate-btn" class="simulate-btn" disabled>
+          <span class="btn-icon">&#9654;</span>
+          Simular Almacenamiento Seguro
+        </button>
+      </section>
+
+      <section id="simulation-panel" class="glass-card hidden">
+        <h2>Procesando...</h2>
+        <div class="progress-container">
+          <progress id="sim-progress" class="sim-progress" max="100" value="0"></progress>
+          <span class="progress-percentage" id="progress-percentage">0%</span>
+        </div>
+        <p class="status-message" id="status-message"></p>
+      </section>
+
+    </main>
+
+    <footer>
+      <p>Simulador Educativo de Hashing &middot; Proyecto de Seguridad Informatica</p>
+    </footer>
+  </div>
+
+  <div id="results-overlay" class="results-overlay hidden" role="dialog" aria-modal="true"
+    aria-labelledby="results-title">
+    <button id="results-close" class="results-close" aria-label="Cerrar resultados">&times;</button>
+    <section id="results-panel" class="glass-card">
+      <h2 id="results-title">Resultado</h2>
+      <div class="result-compare">
+        <div class="result-item">
+          <span class="result-label">Contrasena Original:</span>
+          <span class="result-value" id="result-original"></span>
+        </div>
+        <div class="result-arrow">&rarr;</div>
+        <div class="result-item">
+          <span class="result-label">Hash SHA-256:</span>
+          <span class="result-value hash-value" id="result-hash"></span>
+        </div>
+      </div>
+      <dl class="result-student">
+        <div class="student-row">
+          <dt class="student-label">Alumno:</dt>
+          <dd class="student-value" id="result-student-name"></dd>
+        </div>
+        <div class="student-row">
+          <dt class="student-label">Correo:</dt>
+          <dd class="student-value" id="result-student-email"></dd>
+        </div>
+      </dl>
+      <p class="educational-note">
+        El hash es una funcion unidireccional: no se puede revertir para obtener la contraseña original.
+        Así es como los sistemas almacenan tus credenciales de forma segura.
+      </p>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
